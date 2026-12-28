@@ -1,4 +1,5 @@
-"""Rapordaki tüm deneyleri sırayla yeniden çalıştırır:  python run_all.py
+"""Deneyleri sırayla yeniden çalıştırır:  python run_all.py
+5 saniyelik kayıt modeli ek veri istediği için burada yoktur (docs/4_kayit_duzeyinde_tanima.md).
 Süre 4 çekirdekli bir işlemcide birkaç saati bulabilir. Tek tek çalıştırmak için README'ye bakın."""
 import subprocess
 import sys

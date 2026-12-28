@@ -13,7 +13,7 @@ from torchvision.ops.misc import ConvNormActivation
 from .utils import cnn_out_size
 from .block_types import InvertedResidualConfig, InvertedResidual
 
-WEIGHTS = {"mn10_as": ("mn10_as_mAP_471.pt", 1.0)}
+WEIGHTS = {"mn40_as_ext": ("mn40_as_ext_mAP_487.pt", 4.0), "mn10_as": ("mn10_as_mAP_471.pt", 1.0)}
 HORN_CLASSES = {308: "Vehicle horn, car horn, honking", 318: "Air horn, truck horn", 107: "Honk"}
 
 

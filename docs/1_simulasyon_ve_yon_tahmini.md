@@ -1,6 +1,6 @@
 # Simülasyon, yön tahmini ve ilk korna modeli
 
-> Bu belge projenin ilk aşamasını anlatır: akustik simülasyon, yön tahmini, titreşimli ped ve ilk korna modeli (küçük CNN, F1 0,36). Güncel korna modeli [2_korna_tanima.md](2_korna_tanima.md) dosyasındadır. Kurulum adımları [ana sayfada](../README.md).
+> Bu belge projenin ilk aşamasını anlatır: akustik simülasyon, yön tahmini, titreşimli ped ve ilk korna modeli (küçük CNN, F1 0,36). Geliştirilmiş korna modelleri [2_korna_tanima.md](2_korna_tanima.md) ve [4_kayit_duzeyinde_tanima.md](4_kayit_duzeyinde_tanima.md) dosyalarındadır. Kurulum adımları [ana sayfada](../README.md).
 
 Kocaeli Üniversitesi araştırma projesi (1. dönem). Bu dönem donanım yok, her şey Python ile simüle ediliyor:
 

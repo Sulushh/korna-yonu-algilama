@@ -1,0 +1,26 @@
+{
+ "F1": 0.95,
+ "F1_GA": [
+  0.894,
+  0.989
+ ],
+ "kesinlik": 0.95,
+ "kesinlik_GA": [
+  0.875,
+  1.0
+ ],
+ "duyarlilik": 0.95,
+ "duyarlilik_GA": [
+  0.871,
+  1.0
+ ],
+ "yakalama": "38/40",
+ "yanlis_alarm": "2/1960",
+ "yanlis_alarm_orani_yuzde": 0.1,
+ "v2_F1": 0.872,
+ "F1_farki": 0.078,
+ "F1_farki_GA": [
+  0.004,
+  0.166
+ ]
+}
