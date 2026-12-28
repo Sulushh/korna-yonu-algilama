@@ -1,0 +1,37 @@
+{
+  "gunluk": {
+    "kosul": "Günlük koşul: 5-10 m, korna gürültüden 10 dB güçlü, binalı sokak",
+    "n": 150,
+    "tek": {
+      "tespit": "142/150",
+      "dogru_bolge": "138/150"
+    },
+    "ardisik": {
+      "tespit": "145/150",
+      "dogru_bolge": "141/150"
+    }
+  },
+  "zor": {
+    "kosul": "Zor koşul: 10-25 m, korna gürültüden 0 dB (eşit güçte), binalı sokak",
+    "n": 150,
+    "tek": {
+      "tespit": "143/150",
+      "dogru_bolge": "112/150"
+    },
+    "ardisik": {
+      "tespit": "144/150",
+      "dogru_bolge": "110/150"
+    }
+  },
+  "yanlis_alarm": {
+    "sure_dakika": 8.0,
+    "tek": {
+      "uyari": 2,
+      "dakika_basina": 0.25
+    },
+    "ardisik": {
+      "uyari": 5,
+      "dakika_basina": 0.62
+    }
+  }
+}

@@ -1,0 +1,126 @@
+{
+ "aciklama": "Eşik, demo sahnesinin dışında 2024 tohumlu seçim setinde (150 günlük + 150 zor deneme, 8 dk yalnız trafik) yakalama ve yanlış alarm dengesine bakılarak seçildi; sayılar 2025 tohumlu ayrı doğrulama setinden. Ölçüt: yanlış uyarı dakikada 2'nin altında kalırken en çok yakalama.",
+ "kosullar": {
+  "gunluk": "5-10 m, korna gürültüden 10 dB güçlü, binalı sokak",
+  "zor": "10-25 m, korna ile gürültü eşit güçte (0 dB), binalı sokak"
+ },
+ "secim": {
+  "eski_0.958_tek": {
+   "gunluk": {
+    "tespit": "142/150",
+    "dogru_bolge": "138/150"
+   },
+   "zor": {
+    "tespit": "143/150",
+    "dogru_bolge": "123/150"
+   },
+   "yanlis_alarm": {
+    "uyari": 7,
+    "dakika": 8.0,
+    "dakika_basina": 0.88
+   }
+  },
+  "yeni_0.95_ardisik_0.90": {
+   "gunluk": {
+    "tespit": "146/150",
+    "dogru_bolge": "141/150"
+   },
+   "zor": {
+    "tespit": "147/150",
+    "dogru_bolge": "124/150"
+   },
+   "yanlis_alarm": {
+    "uyari": 12,
+    "dakika": 8.0,
+    "dakika_basina": 1.5
+   }
+  }
+ },
+ "dogrulama": {
+  "eski_0.958_tek": {
+   "gunluk": {
+    "tespit": "142/150",
+    "dogru_bolge": "138/150"
+   },
+   "zor": {
+    "tespit": "143/150",
+    "dogru_bolge": "112/150"
+   },
+   "yanlis_alarm": {
+    "uyari": 3,
+    "dakika": 8.0,
+    "dakika_basina": 0.38
+   }
+  },
+  "yeni_0.95_ardisik_0.90": {
+   "gunluk": {
+    "tespit": "146/150",
+    "dogru_bolge": "141/150"
+   },
+   "zor": {
+    "tespit": "144/150",
+    "dogru_bolge": "111/150"
+   },
+   "yanlis_alarm": {
+    "uyari": 4,
+    "dakika": 8.0,
+    "dakika_basina": 0.5
+   }
+  }
+ },
+ "ekran": {
+  "dengeli": {
+   "gunluk": {
+    "ad": "Günlük koşul (5-10 m, 10 dB)",
+    "n": 150,
+    "tespit": "142/150",
+    "dogru_bolge": "138/150"
+   },
+   "zor_rastgele": {
+    "ad": "Uzak ve gürültülü (10-25 m, 0 dB)",
+    "n": 150,
+    "tespit": "143/150",
+    "dogru_bolge": "112/150"
+   },
+   "yanlis_alarm": {
+    "uyari": 3,
+    "dakika": 8.0,
+    "dakika_basina": 0.38
+   }
+  },
+  "hassas": {
+   "gunluk": {
+    "ad": "Günlük koşul (5-10 m, 10 dB)",
+    "n": 150,
+    "tespit": "146/150",
+    "dogru_bolge": "141/150"
+   },
+   "zor_rastgele": {
+    "ad": "Uzak ve gürültülü (10-25 m, 0 dB)",
+    "n": 150,
+    "tespit": "144/150",
+    "dogru_bolge": "111/150"
+   },
+   "yanlis_alarm": {
+    "uyari": 4,
+    "dakika": 8.0,
+    "dakika_basina": 0.5
+   }
+  },
+  "not": "Ayrı doğrulama seti: her deneme rastgele yön, mesafe, korna kaydı ve trafik gürültüsüyle; demo sahnesi kullanılmadı. Eşik bu setin dışındaki ayrı bir sette seçildi. Simülasyon sonucudur, gerçek araç kaydı değildir."
+ },
+ "esc50_bilgi": {
+  "not_": "Bilgi için, eşik seçiminde kullanılmadı. Rapordaki F1 0,872 katlara özgü eski eşiklere (ör. 5. katta 0,958) aittir.",
+  "rapor_eski_esik": {
+   "F1": 0.872,
+   "yakalama": "34/40",
+   "yanlis_alarm": "4/1960"
+  },
+  "yeni_kural_095_090": {
+   "F1": 0.817,
+   "yakalama": "38/40",
+   "yanlis_alarm": "15/1960"
+  }
+ },
+ "karar": "Varsayılan dengeli mod (0,958, raporun yöntemi); hassas mod uygulamada seçilebilir."
+}

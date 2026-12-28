@@ -1,0 +1,6 @@
+yontem,F1,F1_%95_GA,kesinlik,duyarlilik,yanlis_alarm_orani_%,dogru_tespit,yanlis_alarm,AUC,AP
+"Eski CNN (rapordaki, eşik 0,5)",0.36,0.27-0.44,0.232,0.8,5.408,32/40,106/1960,0.943,0.674
+Kendi CNN + sentetik korna (iç doğrulamalı eşik),0.537,0.40-0.66,0.524,0.55,1.02,22/40,20/1960,0.983,0.712
+"EfficientAT + LR, sentetik yok (iç içe ÇD)",0.833,0.73-0.91,0.795,0.875,0.459,35/40,9/1960,0.997,0.905
+EfficientAT + LR + sentetik korna (iç içe ÇD) — ÖNERİLEN,0.872,0.79-0.94,0.895,0.85,0.204,34/40,4/1960,0.998,0.908
+ÖNERİLEN + ardışık 2 pencere onayı,0.825,0.72-0.91,0.825,0.825,0.357,33/40,7/1960,0.998,0.908

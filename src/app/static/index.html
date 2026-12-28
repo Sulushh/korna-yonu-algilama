@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korna Yönü Asistanı</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%224%22 fill=%22%23257de0%22/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f3f4f7; --card: #ffffff; --line: #e3e5ea; --text: #17191c; --muted: #646a73; --faint: #9aa0a8;
+    --blue: #257de0; --blue-soft: #e6f0fc; --orange: #f47230; --green: #0a8f4f; --green-soft: #e5f5ec;
+    --red: #c9372c; --red-soft: #fbeae8; --amber: #b86e00; --amber-soft: #fdf2dd; --horn: #f2a600;
+    --road: #d9dce1; --grass: #eef2ea; --building: #c9ccd3;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 14px 24px; background: var(--card); border-bottom: 1px solid var(--line); }
+  .logo { width: 38px; height: 38px; border-radius: 10px; background: var(--blue); display: grid; place-items: center; color: #fff; font-weight: 700; }
+  header h1 { font-size: 18px; margin: 0; }
+  header p { margin: 0; color: var(--muted); font-size: 13px; }
+  header .spacer { flex: 1; }
+  select, button { font: inherit; }
+  .model-badge { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font-size: 12px; color: var(--muted); text-align: right; }
+  .model-badge b { color: var(--text); font-size: 14px; }
+  .live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--green); }
+  .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+  main { display: grid; grid-template-columns: minmax(420px, 1.25fr) minmax(360px, 1fr); gap: 18px; padding: 18px 24px 28px; max-width: 1380px; margin: 0 auto; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+  .card h2 { font-size: 13px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+  .col { display: flex; flex-direction: column; gap: 18px; }
+  #map { width: 100%; aspect-ratio: 1 / 1; display: block; cursor: crosshair; border-radius: 10px; user-select: none; }
+  .hint { color: var(--muted); font-size: 13px; margin-top: 8px; }
+  /* durum */
+  #status { border-radius: var(--radius); padding: 16px 18px; border: 1px solid var(--line); background: var(--card); min-height: 108px; }
+  #status .big { font-size: 22px; font-weight: 700; margin: 2px 0 4px; }
+  #status .sub { color: var(--muted); font-size: 14px; }
+  #status.ok { background: var(--green-soft); border-color: #b9e3cb; } #status.ok .big { color: var(--green); }
+  #status.miss { background: var(--red-soft); border-color: #f1c3be; } #status.miss .big { color: var(--red); }
+  #status.warn { background: var(--amber-soft); border-color: #f0d9a8; } #status.warn .big { color: var(--amber); }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: #fff; border: 1px solid var(--line); color: var(--muted); }
+  /* koltuk */
+  #seat { width: 100%; max-width: 330px; display: block; margin: 0 auto; }
+  .motor-glow { transform-box: fill-box; transform-origin: center; }
+  .vibrating { animation: buzz .16s linear infinite; }
+  @keyframes buzz { 0% { transform: translate(0,0) } 25% { transform: translate(.6px,-.4px) } 50% { transform: translate(-.5px,.5px) } 75% { transform: translate(.4px,.6px) } 100% { transform: translate(0,0) } }
+  .wave { transform-box: fill-box; transform-origin: center; animation: wave 1.1s ease-out 2 both; }
+  @keyframes wave { from { transform: scale(1); opacity: .9 } to { transform: scale(4.5); opacity: 0 } }
+  .ripple { transform-box: fill-box; transform-origin: center; animation: ripple 1s ease-out infinite; }
+  @keyframes ripple { from { transform: scale(1); opacity: .55 } to { transform: scale(1.9); opacity: 0 } }
+  /* olasılık */
+  .meter { position: relative; height: 18px; border-radius: 9px; background: #eef0f3; overflow: visible; margin: 26px 0 8px; }
+  .meter .fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 9px; background: var(--blue); transition: width .35s; }
+  .meter .th { position: absolute; top: -8px; bottom: -8px; width: 2px; background: var(--text); }
+  .meter .th span { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: 12px; white-space: nowrap; color: var(--text); font-weight: 600; }
+  .meter .th2 { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #8a9099; }
+  .meter-row { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+  .kv { display: grid; grid-template-columns: minmax(150px, max-content) 1fr; gap: 4px 12px; font-size: 14px; margin-top: 12px; }
+  .kv div:nth-child(odd) { color: var(--muted); }
+  .kv div:nth-child(even) { text-align: right; font-variant-numeric: tabular-nums; }
+  /* kontroller */
+  .controls { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(180px, 1fr)) auto; gap: 18px 28px; align-items: end; }
+  .scen { grid-column: 1 / -1; display: flex; gap: 14px 22px; align-items: center; flex-wrap: wrap; }
+  .scen .desc { flex: 1; min-width: 260px; color: var(--muted); font-size: 13px; }
+  .valid { grid-column: 1 / -1; }
+  .vgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .vbox { border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; }
+  .vbox .n { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .vbox .l { color: var(--muted); font-size: 13px; }
+  .timer { font-variant-numeric: tabular-nums; }
+  .modebox { display: flex; flex-direction: column; gap: 4px; max-width: 330px; }
+  .model-badge { max-width: 300px; }
+  .modebox .note { font-size: 11.5px; line-height: 1.35; }
+  .seg button.on.sens { background: var(--amber-soft); color: var(--amber); }
+  details.how summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 12px; }
+  .step { border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; font-size: 13px; color: var(--muted); }
+  .step b { display: block; color: var(--text); font-size: 14px; margin-bottom: 2px; }
+  @media (max-width: 980px) { .steps { grid-template-columns: 1fr 1fr; } header { flex-wrap: wrap; } }
+  .ctl label { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .ctl label b { color: var(--text); font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: var(--blue); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .seg button { border: 0; background: #fff; padding: 8px 14px; cursor: pointer; color: var(--muted); }
+  .seg button.on { background: var(--blue-soft); color: var(--blue); font-weight: 600; }
+  .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+  .btn { border: 0; border-radius: 11px; padding: 12px 20px; cursor: pointer; font-weight: 600; }
+  .btn.primary { background: var(--blue); color: #fff; font-size: 16px; padding: 13px 26px; }
+  .btn.primary:disabled { opacity: .6; cursor: wait; }
+  .btn.ghost { background: #fff; border: 1px solid var(--line); color: var(--text); }
+  .check { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: 13px; }
+  /* geçmiş + zaman çizelgesi */
+  .wide { grid-column: 1 / -1; }
+  #history { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 12px; padding: 4px 9px; border-radius: 99px; border: 1px solid var(--line); background: #fff; font-variant-numeric: tabular-nums; }
+  .chip.ok { border-color: #b9e3cb; background: var(--green-soft); color: var(--green); }
+  .chip.miss { border-color: #f1c3be; background: var(--red-soft); color: var(--red); }
+  .chip.warn { border-color: #f0d9a8; background: var(--amber-soft); color: var(--amber); }
+  #summary { font-size: 14px; margin-bottom: 10px; }
+  #timeline { width: 100%; height: 150px; display: block; }
+  .legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); margin-top: 6px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 5px; }
+  .note { font-size: 12px; color: var(--muted); }
+  .err { color: var(--red); font-size: 13px; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } .controls { grid-template-columns: 1fr 1fr; } .vgrid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">K</div>
+  <div>
+    <h1>Korna Yönü Asistanı</h1>
+    <p>İşitme engelli sürücüler için korna sesinin yönünü koltuktan titreşimle bildiren sistemin simülasyonu</p>
+  </div>
+  <div class="spacer"></div>
+  <div class="modebox"><div class="seg" id="mode"></div><div class="note" id="modeDesc"></div></div>
+  <div class="model-badge"><span class="live"><i></i>Model canlı çalışıyor</span><b id="modelName">–</b><span id="modelRule">–</span></div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Üstten görünüş</h2>
+    <svg id="map" viewBox="-32 -32 64 64" aria-label="Aracın üstten görünüşü"></svg>
+    <div class="hint">Kornanın nereden çalacağını seçmek için haritada bir noktaya tıklayın ya da sürükleyin. Aracın önü her zaman yukarıdadır. Araç görünürlük için 1,8 kat büyük çizildi; mesafeler gerçek ölçekte.</div>
+  </section>
+
+  <div class="col">
+    <div id="status">
+      <span class="tag" id="modeTag">Hazır</span>
+      <div class="big" id="statusBig">Bir yön seçip “Korna çal”a basın</div>
+      <div class="sub" id="statusSub">Her basışta 4 mikrofona gelen ses yeniden simüle edilir ve model gerçekten çalıştırılır. Hiçbir sonuç önceden kaydedilmiş değildir.</div>
+    </div>
+
+    <section class="card">
+      <h2>Titreşimli oturma pedi</h2>
+      <svg id="seat" viewBox="0 0 220 230" aria-label="Koltuk minderi ve dört titreşim motoru"></svg>
+    </section>
+
+    <section class="card">
+      <h2>Model kararı</h2>
+      <div class="meter"><div class="fill" id="pFill"></div><div class="th2" id="th2Mark" title="art arda iki pencere için eşik"></div><div class="th" id="thMark"><span id="thLabel">eşik</span></div></div>
+      <div class="meter-row"><span>0</span><span id="pText">Korna olasılığı: –</span><span>1</span></div>
+      <div class="note" id="ruleNote" style="margin-top:6px"></div>
+      <div class="kv" id="kv"></div>
+    </section>
+  </div>
+
+  <section class="card controls">
+    <div class="ctl"><label>Yön <b id="azV"></b></label><input id="az" type="range" min="0" max="359" step="1"></div>
+    <div class="ctl"><label>Mesafe <b id="distV"></b></label><input id="dist" type="range" min="3" max="30" step="1"></div>
+    <div class="ctl"><label>Gürültüye göre korna gücü (SNR) <b id="snrV"></b></label><input id="snr" type="range" min="-10" max="20" step="1"></div>
+    <div class="actions">
+      <div class="seg" id="scene"></div>
+      <label class="check"><input type="checkbox" id="sound" checked> Sesi çal</label>
+      <button class="btn primary" id="pressBtn">Korna çal</button>
+    </div>
+    <div class="scen">
+      <div class="seg" id="cond"></div>
+      <div class="desc" id="condDesc"></div>
+      <button class="btn ghost" id="scenarioBtn">15 sn senaryoyu oynat</button>
+    </div>
+  </section>
+
+  <section class="card wide" id="timelineCard" hidden>
+    <h2 id="tlTitle">Zaman çizelgesi</h2>
+    <canvas id="timeline"></canvas>
+    <div class="legend"><span><i style="background:#fbe7b0"></i>gerçek korna</span><span><i style="background:var(--blue)"></i>korna olasılığı</span><span><i style="background:var(--text);height:2px"></i>eşik (tek pencere)</span><span><i style="background:#8a9099;height:2px"></i>eşik (art arda iki pencere)</span><span><i style="background:var(--orange)"></i>titreşim verildi</span></div>
+  </section>
+
+  <section class="card wide">
+    <details class="how" open><summary>Arkada ne çalışıyor? (her basışta, 0,25 sn arayla)</summary>
+    <div class="steps">
+      <div class="step"><b>1. Ses</b>pyroomacoustics, tavandaki 4 mikrofona gelen korna ve trafik sesini binalı sokakta yansımalarıyla hesaplar.</div>
+      <div class="step"><b>2. Yön</b>SRP-PHAT, mikrofonlar arası zaman farklarından kornanın açısını bulur; korna öncesi gürültü çıkarılır.</div>
+      <div class="step"><b>3. Hüzme</b>4 mikrofon o yöne çevrilip toplanır (delay-and-sum), korna gürültüden ayrılır.</div>
+      <div class="step"><b>4. Tanıma</b>EfficientAT (AudioSet ön-eğitimli ağ) sesi 1.920 sayıya çevirir, lojistik regresyon korna olasılığını verir.</div>
+      <div class="step"><b>5. Karar ve ped</b>Olasılık eşiği geçerse yöndeki motor(lar) titrer; iki motor arası yönlerde ikisi birlikte.</div>
+    </div></details>
+  </section>
+
+  <section class="card valid">
+    <h2 id="vTitle">Doğrulama: demo dışında rastgele denemeler</h2>
+    <div class="vgrid" id="vgrid"></div>
+    <div class="note" id="vnote" style="margin-top:8px"></div>
+  </section>
+
+  <section class="card wide">
+    <h2>Bu oturumdaki denemeler</h2>
+    <div id="summary" class="note">Henüz deneme yok.</div>
+    <div id="history"></div>
+    <div class="err" id="err"></div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const fmt = (x, d = 0) => Number(x).toLocaleString("tr-TR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const ZN = ["ÖN", "SOL", "ARKA", "SAĞ"];
+const DIR8 = ["ön", "sol-ön", "sol", "sol-arka", "arka", "sağ-arka", "sağ", "sağ-ön"];
+const zone4 = a => Math.round(((a % 360) + 360) % 360 / 90) % 4;
+const dir8 = a => DIR8[Math.round(((a % 360) + 360) % 360 / 45) % 8];
+// Araç koordinatı: azimut 0 = ön, 90 = sol (saat yönü tersi). Ekran: yukarı = ön, sol = sol.
+const toXY = (az, r) => [-r * Math.sin(az * Math.PI / 180), -r * Math.cos(az * Math.PI / 180)];
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+
+let CFG, MODEL, state = { az: 120, dist: 8, snr: 10, scene: "sokak", cond: "gunluk", mode: null }, busy = false, stats = { n: 0, hit: 0, zone: 0 }, scenarioRun = null;
+const sec = ms => fmt(ms / 1000, 1) + " sn";
+function curRule() { const md = (MODEL.modes || {})[state.mode]; return md ? { threshold: md.threshold, threshold2: md.threshold2 ?? null, rule: md.rule || "tek" } : MODEL; }
+function ruleText(m) { return m.rule === "ardisik" && m.threshold2 != null ? `Uyarı kuralı: bir pencere ≥ ${fmt(m.threshold, 2)} ya da art arda iki pencere ≥ ${fmt(m.threshold2, 2)}` : `Uyarı kuralı: pencere olasılığı ≥ ${fmt(m.threshold, 3)}`; }
+let tick0 = 0, tickT = 0;
+function startTimer(label) { tick0 = performance.now(); clearInterval(tickT); tickT = setInterval(() => { $("statusBig").innerHTML = `${label} <span class="timer">${fmt((performance.now() - tick0) / 1000, 1)} sn</span>`; }, 100); }
+function stopTimer() { clearInterval(tickT); }
+
+// ---------------- harita ----------------
+const map = $("map"); let L = {};
+function drawMap() {
+  map.innerHTML = "";
+  const g = CFG.geometry, sokak = state.scene === "sokak";
+  el("rect", { x: -32, y: -32, width: 64, height: 64, fill: sokak ? "#eceef1" : "var(--grass)" }, map);
+  if (sokak) {    // bina blokları (sağda 10 m, solda 14 m)
+    const R = g.sokak.right, Lf = g.sokak.left;
+    for (let y = -32; y < 32; y += 11) {
+      el("rect", { x: R, y: y + .6, width: 32 - R, height: 9.8, fill: "var(--building)", rx: .6 }, map);
+      el("rect", { x: -32, y: y + .6, width: 32 - Lf, height: 9.8, fill: "var(--building)", rx: .6 }, map);
+    }
+    el("text", { x: R + 1, y: -30, "font-size": 1.3, fill: "#80858d" }, map).textContent = "binalar";
+    el("text", { x: -31, y: -30, "font-size": 1.3, fill: "#80858d" }, map).textContent = "binalar";
+  }
+  el("rect", { x: -5.5, y: -32, width: 9, height: 64, fill: "var(--road)" }, map);   // yol
+  for (let y = -32; y < 32; y += 4) el("rect", { x: -1.1, y, width: .22, height: 2, fill: "#fff" }, map);
+  // bölge sınırları ve halkalar
+  const sect = el("g", { opacity: .9 }, map);
+  [45, 135, 225, 315].forEach(a => { const [x, y] = toXY(a, 45); el("line", { x1: 0, y1: 0, x2: x, y2: y, stroke: "#b8bdc5", "stroke-width": .12, "stroke-dasharray": ".8 .6" }, sect); });
+  [10, 20, 30].forEach(r => {
+    el("circle", { cx: 0, cy: 0, r, fill: "none", stroke: "#b8bdc5", "stroke-width": .1, "stroke-dasharray": ".5 .5" }, sect);
+    el("text", { x: .5, y: -r - .4, "font-size": 1.5, fill: "#8a9099" }, sect).textContent = r + " m";
+  });
+  [[0, "ÖN"], [90, "SOL"], [180, "ARKA"], [270, "SAĞ"]].forEach(([a, t]) => {
+    const [x, y] = toXY(a, 26.5);
+    const b = el("g", {}, map);
+    el("rect", { x: x - 3.4, y: y - 1.6, width: 6.8, height: 3.1, rx: 1.5, fill: "#fff", stroke: "#d5d8dd", "stroke-width": .1 }, b);
+    el("text", { x, y: y + .65, "font-size": 1.8, "text-anchor": "middle", "font-weight": 700, fill: "#4a4f57" }, b).textContent = t;
+  });
+  // aktif bölge vurgusu
+  L.zone = el("path", { fill: "var(--orange)", opacity: 0 }, map);
+  // gerçek yön çizgisi, tahmin oku
+  L.trueLine = el("line", { stroke: "var(--horn)", "stroke-width": .35, "stroke-dasharray": ".8 .6", opacity: 0 }, map);
+  const defs = el("defs", {}, map);
+  const mk = (id, c) => { const m = el("marker", { id, viewBox: "0 0 10 10", refX: 6, refY: 5, markerWidth: 4, markerHeight: 4, orient: "auto-start-reverse" }, defs); el("path", { d: "M0,0 L10,5 L0,10 z", fill: c }, m); };
+  mk("ah", "#257de0"); mk("ahg", "#9aa0a8");
+  L.arrow = el("line", { x1: 0, y1: 0, x2: 0, y2: 0, stroke: "var(--blue)", "stroke-width": .75, "marker-end": "url(#ah)", opacity: 0, "stroke-linecap": "round" }, map);
+  // araç
+  const car = el("g", { transform: "scale(1.8)" }, map), cw = g.car.width, cl = g.car.length;   // görünürlük için 1,8x
+  el("rect", { x: -cw / 2, y: -cl / 2, width: cw, height: cl, rx: .55, fill: "#ffffff", stroke: "#5b616a", "stroke-width": .14 }, car);
+  el("path", { d: `M ${-cw / 2 + .2} ${-cl / 2 + 1.05} Q 0 ${-cl / 2 + .55} ${cw / 2 - .2} ${-cl / 2 + 1.05} L ${cw / 2 - .3} ${-cl / 2 + 1.6} L ${-cw / 2 + .3} ${-cl / 2 + 1.6} z`, fill: "#cfdcec" }, car);
+  el("rect", { x: -cw / 2 + .3, y: cl / 2 - 1.2, width: cw - .6, height: .55, rx: .2, fill: "#cfdcec" }, car);
+  el("rect", { x: -.5, y: -.5, width: 1, height: 1, rx: .15, fill: "#17191c" }, car);          // tavan modülü (büyütülmüş)
+  CFG.geometry.mics.forEach(([mx, my]) => el("circle", { cx: -my * 4, cy: -mx * 4, r: .12, fill: "#fff" }, car));
+  // korna kaynağı
+  L.waves = el("g", {}, map);
+  L.src = el("g", { style: "cursor:grab" }, map);
+  el("circle", { r: 1.55, fill: "var(--horn)", stroke: "#7a5400", "stroke-width": .14 }, L.src);
+  el("path", { d: "M -.75 -.35 L -.2 -.35 L .55 -.85 L .55 .85 L -.2 .35 L -.75 .35 z", fill: "#3b2a00" }, L.src);
+  L.miss = el("text", { x: 0, y: 4.4, "font-size": 1.7, "text-anchor": "middle", fill: "var(--red)", "font-weight": 700, opacity: 0 }, map);
+  placeSource(state.az, state.dist);
+}
+function maxDist(az) {
+  if (state.scene !== "sokak") return 30;
+  const g = CFG.geometry.sokak, s = Math.sin(az * Math.PI / 180), c = Math.cos(az * Math.PI / 180);
+  let m = 30;
+  if (s > 1e-6) m = Math.min(m, (g.left - .6) / s);       // sol bina
+  if (s < -1e-6) m = Math.min(m, (g.right - .6) / -s);    // sağ bina
+  return Math.max(3, Math.floor(m));
+}
+function clampDist() { state.dist = Math.min(state.dist, maxDist(state.az)); }
+function placeSource(az, dist) { const [x, y] = toXY(az, dist); L.src.setAttribute("transform", `translate(${x},${y})`); }
+function sectorPath(z) { const a0 = z * 90 - 45, a1 = z * 90 + 45, r = 45; const [x0, y0] = toXY(a0, r), [x1, y1] = toXY(a1, r); return `M0,0 L${x0},${y0} A${r},${r} 0 0 0 ${x1},${y1} z`; }
+function showResult(r) {
+  // r: {hit, est_az, true_az, true_dist}
+  const [tx, ty] = toXY(r.true_az, r.true_dist);
+  L.trueLine.setAttribute("x2", tx); L.trueLine.setAttribute("y2", ty); L.trueLine.setAttribute("opacity", r.true_az == null ? 0 : .9);
+  if (r.hit) {
+    const [ax, ay] = toXY(r.est_az, 9);
+    Object.entries({ x2: ax, y2: ay, stroke: "var(--blue)", "marker-end": "url(#ah)", "stroke-dasharray": "none", opacity: 1 }).forEach(([k, v]) => L.arrow.setAttribute(k, v));
+    L.zone.setAttribute("d", sectorPath(zone4(r.est_az))); L.zone.setAttribute("opacity", .10);
+    L.miss.setAttribute("opacity", 0);
+  } else {
+    L.arrow.setAttribute("opacity", 0); L.zone.setAttribute("opacity", 0);
+    L.miss.textContent = "korna algılanmadı"; L.miss.setAttribute("opacity", r.true_az == null ? 0 : 1);
+  }
+}
+function clearResult() { ["arrow", "trueLine", "zone", "miss"].forEach(k => L[k].setAttribute("opacity", 0)); }
+function waves(az, dist) {
+  L.waves.innerHTML = ""; const [x, y] = toXY(az, dist);
+  for (let i = 0; i < 3; i++) {
+    const c = el("circle", { cx: x, cy: y, r: 2, fill: "none", stroke: "var(--horn)", "stroke-width": .3, class: "wave", style: `animation-delay:${i * .28}s` }, L.waves);
+  }
+}
+function svgPoint(evt) { const p = map.createSVGPoint(); p.x = evt.clientX; p.y = evt.clientY; return p.matrixTransform(map.getScreenCTM().inverse()); }
+let dragging = false;
+map.addEventListener("pointerdown", e => { dragging = true; setFromMap(e); map.setPointerCapture(e.pointerId); });
+map.addEventListener("pointermove", e => { if (dragging) setFromMap(e); });
+map.addEventListener("pointerup", () => dragging = false);
+function setFromMap(e) {
+  if (scenarioRun) return;
+  const p = svgPoint(e); let az = Math.atan2(-p.x, -p.y) * 180 / Math.PI; az = (az + 360) % 360;
+  const dist = Math.max(3, Math.min(30, Math.hypot(p.x, p.y)));
+  state.az = Math.round(az); state.dist = Math.round(dist); clampDist(); syncControls(); placeSource(state.az, state.dist); clearResult();
+}
+
+// ---------------- koltuk ----------------
+const seat = $("seat"); let M = [];
+function drawSeat() {
+  seat.innerHTML = "";
+  el("text", { x: 110, y: 13, "text-anchor": "middle", "font-size": 11, fill: "#8a9099" }, seat).textContent = "▲ aracın önü";
+  el("rect", { x: 30, y: 22, width: 160, height: 150, rx: 34, fill: "#f4f5f7", stroke: "#c8ccd2", "stroke-width": 1.5 }, seat);  // minder
+  el("rect", { x: 22, y: 178, width: 176, height: 38, rx: 14, fill: "#e8eaee", stroke: "#c8ccd2", "stroke-width": 1.5 }, seat);  // sırtlık
+  el("text", { x: 110, y: 202, "text-anchor": "middle", "font-size": 10, fill: "#8a9099" }, seat).textContent = "sırtlık";
+  const pos = [[110, 48], [52, 100], [110, 152], [168, 100]];
+  M = pos.map(([x, y], i) => {
+    const g = el("g", { class: "motor-glow" }, seat);
+    const rip = el("circle", { cx: x, cy: y, r: 17, fill: "var(--orange)", opacity: 0, class: "ripple" }, g);
+    const c = el("circle", { cx: x, cy: y, r: 17, fill: "#ffffff", stroke: "#a9aeb6", "stroke-width": 1.5 }, g);
+    const t = el("text", { x, y: y + 4, "text-anchor": "middle", "font-size": 11, "font-weight": 700, fill: "#4a4f57" }, g); t.textContent = ZN[i];
+    const v = el("text", { x, y: y + 31, "text-anchor": "middle", "font-size": 10, fill: "#8a9099" }, g);
+    return { g, rip, c, t, v };
+  });
+}
+function setMotors(m) {
+  m.forEach((v, i) => {
+    const o = M[i], on = v > 0.02;
+    o.c.setAttribute("fill", on ? mix("#ffffff", "#f47230", Math.min(1, .25 + .75 * v)) : "#ffffff");
+    o.c.setAttribute("stroke", on ? "#c2531b" : "#a9aeb6");
+    o.t.setAttribute("fill", on && v > .45 ? "#ffffff" : "#4a4f57");
+    o.rip.style.display = on ? "" : "none"; o.rip.setAttribute("fill-opacity", Math.max(.25, v));
+    o.g.classList.toggle("vibrating", on);
+    o.v.textContent = on ? "%" + fmt(100 * v) : "";
+  });
+}
+function mix(a, b, t) { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return "rgb(" + A.map((x, i) => Math.round(x + (B[i] - x) * t)).join(",") + ")"; }
+
+// ---------------- durum / sayaç ----------------
+function setStatus(kind, tag, big, sub) { const s = $("status"); s.className = kind || ""; $("modeTag").textContent = tag; $("statusBig").textContent = big; $("statusSub").innerHTML = sub; }
+function setMeter(p, th, hit) {
+  $("pFill").style.width = (100 * p) + "%"; $("pFill").style.background = (hit ?? p >= th) ? "var(--green)" : "var(--blue)";
+  $("thMark").style.left = `calc(${100 * th}% - 1px)`; $("thLabel").textContent = "eşik " + fmt(th, Math.abs(th * 100 - Math.round(th * 100)) > 1e-6 ? 3 : 2);
+  const cr = MODEL ? curRule() : {}; const t2 = cr.rule === "ardisik" ? cr.threshold2 : null;
+  $("th2Mark").style.display = t2 == null ? "none" : ""; if (t2 != null) $("th2Mark").style.left = `calc(${100 * t2}% - 1px)`;
+  $("pText").textContent = "Korna olasılığı: " + fmt(p, 3);
+}
+function setKV(rows) { $("kv").innerHTML = rows.map(([k, v]) => `<div>${k}</div><div>${v}</div>`).join(""); }
+function addChip(kind, text, title) {
+  const c = document.createElement("span"); c.className = "chip " + kind; c.textContent = text; c.title = title || ""; $("history").prepend(c);
+}
+function addHistory(r) {
+  const s = stats; s.n++; s.hit += r.hit; s.zone += r.zone_ok;
+  addChip(r.hit ? (r.zone_ok ? "ok" : "warn") : "miss", `${fmt(r.true_az)}°, ${fmt(r.true_dist)} m, ${state.snr} dB → ` + (r.hit ? `${fmt(r.est_az)}°` : "algılanmadı"),
+          `${r.mode_name} · en yüksek olasılık ${fmt(r.p, 3)} · tohum ${r.seed}`);
+  showSummary();
+}
+let scenStats = {};
+function showSummary() {
+  const parts = [];
+  if (stats.n) parts.push(`<b>Tek korna</b>: ${stats.hit}/${stats.n} algılandı, ${stats.zone}/${stats.n} doğru bölge`);
+  Object.entries(scenStats).forEach(([k, v]) => parts.push(`<b>${CFG.scenarios[k].ad}</b>: ${v.runs} senaryo, ${v.hit}/${v.n} korna algılandı, ${v.fa} yanlış uyarı`));
+  $("summary").innerHTML = parts.join(" &nbsp;·&nbsp; ") || "Henüz deneme yok.";
+}
+
+// ---------------- ses ----------------
+let player = null;
+function playB64(b64) { if (!$("sound").checked) return null; if (player) player.pause(); player = new Audio("data:audio/wav;base64," + b64); player.play().catch(() => {}); return player; }
+
+// ---------------- işlemler ----------------
+async function api(path, body) {
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json(); if (!r.ok) throw new Error(j.error || r.statusText); return j;
+}
+async function press() {
+  if (busy || scenarioRun) return; busy = true; $("err").textContent = "";
+  $("pressBtn").disabled = true; $("pressBtn").textContent = "Simüle ediliyor…"; clearResult(); setMotors([0, 0, 0, 0]);
+  setStatus("", "Canlı hesaplanıyor", "", "4 mikrofona gelen ses simüle ediliyor; ardından 0,25 sn adımlı her 1 sn pencerede yön tahmini, hüzme ve korna tanıma çalışıyor."); startTimer("Hesaplanıyor…");
+  try {
+    const r = await api("/api/press", { ...state, model: MODEL.id }); stopTimer();
+    placeSource(r.true_az, r.true_dist);
+    const a = playB64(r.audio); const go = () => render(r);
+    if (a) { a.addEventListener("timeupdate", function f() { if (a.currentTime >= r.audio_horn_start) { a.removeEventListener("timeupdate", f); go(); } }); setTimeout(go, 2600); }
+    else go();
+  } catch (e) { stopTimer(); $("err").textContent = "Hata: " + e.message; setStatus("warn", "Hata", "Simülasyon çalıştırılamadı", e.message); }
+  finally { busy = false; $("pressBtn").disabled = false; $("pressBtn").textContent = "Korna çal"; }
+}
+let lastRendered = null;
+function render(r) {
+  if (lastRendered === r) return; lastRendered = r;
+  waves(r.true_az, r.true_dist); showResult(r); setMotors(r.motors); setMeter(r.p, r.threshold, r.hit); addHistory(r);
+  $("timelineCard").hidden = false; $("tlTitle").textContent = "Bu basışın pencereleri (0,25 sn adım)";
+  const P = { truth: [{ t0: r.horn_t[0], t1: r.horn_t[1] }], frames: r.frames, duration: 3.2, threshold: r.threshold, threshold2: r.threshold2, rule: r.rule, step: .5 };
+  drawTimeline(P, P.duration);
+  const trueTxt = `gerçek yön ${fmt(r.true_az)}° (${dir8(r.true_az)}), ${fmt(r.true_dist)} m`;
+  if (r.hit && r.zone_ok) setStatus("ok", "Korna algılandı", `${r.est_zone} tarafından korna · ${fmt(r.est_az)}°`, `Koltukta ${activeMotors(r.motors)} titreşiyor. Tahmin hatası ${fmt(r.doa_err)}°; ${trueTxt}.`);
+  else if (r.hit) setStatus("warn", "Yanlış bölge", `${r.est_zone} bölgesi bildirildi`, `Korna algılandı ama gerçek bölge ${r.true_zone} (${trueTxt}, hata ${fmt(r.doa_err)}°). Bölge sınırına yakın yönlerde bu olabilir.`);
+  else setStatus("miss", "Korna algılanamadı", "Sürücüye uyarı verilmedi", `En yüksek pencere olasılığı ${fmt(r.p, 3)}, eşik ${fmt(r.threshold, 2)}: uyarı kuralı sağlanmadı. Gerçek yön ${fmt(r.true_az)}° (${dir8(r.true_az)}), ${fmt(r.true_dist)} m.`);
+  setKV([["Mod", `${r.mode_name} (${ruleText(r).replace("Uyarı kuralı: ", "")})`], ["Gerçek yön / mesafe", `${fmt(r.true_az)}° / ${fmt(r.true_dist, 1)} m`],
+         ["Tahmin edilen yön", r.hit ? `${fmt(r.est_az)}° (${r.est_dir8})` : "– (korna sayılmadı)"],
+         ["Gürültüye göre korna gücü", `${state.snr} dB`],
+         ["Kornalı pencereler", `${r.n_win} pencereden ${r.n_hit} tanesi uyarı verdi`],
+         ["İlk titreşim", r.latency == null ? "–" : `korna başladıktan ${fmt(r.latency, 2)} sn sonra`],
+         ["Canlı hesaplama süresi", `${sec(r.ms_total)} (ses simülasyonu ${sec(r.ms_sim)}, pencere başına ${fmt(r.ms_win)} ms)`],
+         ["Rastgele tohum / korna kaydı", `${r.seed} / ${r.horn_clip}`]]);
+}
+const activeMotors = m => { const on = m.map((v, i) => v > .05 ? ZN[i] : null).filter(Boolean); return on.length ? on.join(" ve ") + (on.length > 1 ? " motorları" : " motoru") : "hiçbir motor"; };
+
+// ---------------- senaryo ----------------
+async function scenario() {
+  if (busy) return;
+  if (scenarioRun) { stopScenario(); return; }
+  busy = true; $("err").textContent = ""; $("scenarioBtn").textContent = "Hesaplanıyor…"; $("pressBtn").disabled = true;
+  setStatus("", `${CFG.scenarios[state.cond].ad} · canlı hesaplanıyor`, "", "4 kornalı 15 sn trafik sesi yeni rastgele gürültüyle simüle ediliyor, ardından model 57 pencerenin her birinde çalıştırılıyor. Önceden kaydedilmiş sonuç kullanılmıyor.");
+  startTimer("Hesaplanıyor…");
+  try {
+    const S = await api("/api/scenario", { model: MODEL.id, cond: state.cond, mode: state.mode }); stopTimer();
+    busy = false; startScenario(S);
+  } catch (e) { stopTimer(); busy = false; $("pressBtn").disabled = false; $("err").textContent = "Hata: " + e.message; $("scenarioBtn").textContent = "15 sn senaryoyu oynat"; setStatus("warn", "Hata", "Senaryo hesaplanamadı", e.message); }
+}
+function startScenario(S) {
+  if (state.scene !== "sokak") { state.scene = "sokak"; syncControls(); drawMap(); }
+  $("timelineCard").hidden = false; $("tlTitle").textContent = `Senaryo: ${S.cond_name} · zaman çizelgesi`; $("scenarioBtn").textContent = "Senaryoyu durdur"; $("pressBtn").disabled = true;
+  setKV([["Koşul / mod", `${S.cond_name} · ${S.mode_name}`], ["Kornalar (yön, mesafe, SNR)", S.truth.map(tr => `${fmt(tr.az)}° ${fmt(tr.dist)} m ${fmt(tr.snr_db)} dB`).join(" · ")],
+         ["Canlı hesaplama süresi", `${sec(S.ms_total)} (ses simülasyonu ${sec(S.ms_sim)}, ${S.n_win} pencere, pencere başına ${fmt(S.ms_win)} ms)`],
+         ["Rastgele tohum", `${S.seed} (her basışta yeni)`]]);
+  const a = playB64(S.audio), t0 = performance.now();
+  const clock = () => a && !a.paused ? a.currentTime : (performance.now() - t0) / 1000;
+  scenarioRun = { S, a, raf: 0 };
+  const tick = () => {
+    const t = clock(); if (t >= S.duration) { finishScenario(S); return; }
+    let k = -1; for (let i = 0; i < S.frames.length; i++) if (S.frames[i].t <= t) k = i;
+    const f = k >= 0 ? S.frames[k] : null;
+    const ev = S.truth.findIndex(tr => t >= tr.t0 && t <= tr.t1 + .3);
+    if (ev >= 0) { const tr = S.truth[ev]; placeSource(tr.az, Math.min(tr.dist, 28)); L.src.setAttribute("opacity", 1); }
+    else L.src.setAttribute("opacity", .25);
+    if (f) {
+      setMotors(f.motors); setMeter(f.p, S.threshold, f.hit);
+      const vib = f.motors.some(v => v > .02);
+      const tr = ev >= 0 ? S.truth[ev] : null;
+      showResult({ hit: vib, est_az: vib ? lastEst(S, k) : 0, true_az: tr ? tr.az : null, true_dist: tr ? Math.min(tr.dist, 28) : 0 });
+      if (vib) setStatus("ok", `Senaryo · ${fmt(t, 1)} sn`, `${ZN[zone4(lastEst(S, k))]} tarafından korna`, `Koltukta ${activeMotors(f.motors)} titreşiyor.` + (tr ? ` Gerçek yön ${fmt(tr.az)}°.` : ""));
+      else if (tr) setStatus("warn", `Senaryo · ${fmt(t, 1)} sn`, "Korna çalıyor, henüz uyarı yok", `Model olasılığı ${fmt(f.p, 3)}, eşik ${fmt(S.threshold, 2)}.`);
+      else setStatus("", `Senaryo · ${fmt(t, 1)} sn`, "Sessiz trafik", `Arka planda motor, rüzgâr ve yağmur sesi. Olasılık ${fmt(f.p, 3)}.`);
+    }
+    drawTimeline(S, t);
+    scenarioRun.raf = requestAnimationFrame(tick);
+  };
+  tick();
+}
+function lastEst(S, k) { for (let i = k; i >= 0; i--) if (S.frames[i].hit) return S.frames[i].est_az; return 0; }
+function stopScenario() { if (!scenarioRun) return; cancelAnimationFrame(scenarioRun.raf); if (scenarioRun.a) scenarioRun.a.pause(); scenarioRun = null; $("scenarioBtn").textContent = "15 sn senaryoyu oynat"; $("pressBtn").disabled = false; L.src.setAttribute("opacity", 1); placeSource(state.az, state.dist); }
+function finishScenario(S) {
+  stopScenario(); drawTimeline(S, S.duration);
+  const n = S.truth.filter(tr => tr.hit).length, z = S.truth.filter(tr => tr.zone_ok).length;
+  const rows = S.truth.map(tr => `${fmt(tr.az)}° (${dir8(tr.az)}, ${fmt(tr.dist)} m, ${fmt(tr.snr_db)} dB): ` +
+    (tr.hit ? `<b style='color:var(--green)'>algılandı</b> → ${fmt(tr.est_az)}°` + (tr.zone_ok ? "" : " <b style='color:var(--amber)'>(yanlış bölge)</b>") : "<b style='color:var(--red)'>kaçırıldı</b>"));
+  const v = ((CFG.validation || {})[S.mode] || {})[S.cond];
+  const fa = S.false_alarms ? `<br>Korna yokken ${S.false_alarms} yanlış uyarı verildi.` : "";
+  setStatus(n === S.truth.length && z === n && !S.false_alarms ? "ok" : "warn", `${S.cond_name} · senaryo bitti`, `${S.truth.length} kornadan ${n} tanesi algılandı`,
+    rows.join("<br>") + fa + (v ? `<br><span class="note">Bu koşulda ${v.n} rastgele denemede ${v.tespit} korna yakalandı.</span>` : ""));
+  const s = scenStats[S.cond] ||= { runs: 0, n: 0, hit: 0, fa: 0 }; s.runs++; s.n += S.truth.length; s.hit += n; s.fa += S.false_alarms;
+  addChip(n === S.truth.length ? "ok" : "miss", `${S.cond_name}: ${n}/${S.truth.length}`, `${S.mode_name} · tohum ${S.seed}`); showSummary();
+}
+function drawTimeline(S, t) {
+  const cv = $("timeline"), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr; const c = cv.getContext("2d"); c.scale(dpr, dpr);
+  const pad = { l: 36, r: 10, t: 8, b: 22 }, X = s => pad.l + (W - pad.l - pad.r) * s / S.duration, Y = p => pad.t + (H - pad.t - pad.b) * (1 - p);
+  c.font = "11px system-ui"; c.fillStyle = "#646a73";
+  S.truth.forEach(tr => { c.fillStyle = "#fbe7b0"; c.fillRect(X(tr.t0), pad.t, X(tr.t1) - X(tr.t0), H - pad.t - pad.b); });
+  c.strokeStyle = "#e3e5ea"; c.lineWidth = 1; [0, .5, 1].forEach(p => { c.beginPath(); c.moveTo(pad.l, Y(p)); c.lineTo(W - pad.r, Y(p)); c.stroke(); c.fillStyle = "#646a73"; c.fillText(fmt(p, 1), 6, Y(p) + 4); });
+  const st = S.step || 2; for (let s = 0; s <= S.duration + 1e-9; s += st) { c.fillStyle = "#646a73"; c.fillText(fmt(s, st < 1 ? 1 : 0) + " sn", X(s) - 8, H - 6); }
+  c.strokeStyle = "#17191c"; c.setLineDash([4, 3]); c.beginPath(); c.moveTo(pad.l, Y(S.threshold)); c.lineTo(W - pad.r, Y(S.threshold)); c.stroke();
+  if (S.rule === "ardisik" && S.threshold2 != null) { c.strokeStyle = "#8a9099"; c.beginPath(); c.moveTo(pad.l, Y(S.threshold2)); c.lineTo(W - pad.r, Y(S.threshold2)); c.stroke(); }
+  c.setLineDash([]);
+  const fr = S.frames.filter(f => f.t <= t);
+  c.fillStyle = "#f47230"; fr.forEach(f => { if (f.motors ? f.motors.some(v => v > .02) : f.hit) c.fillRect(X(f.t) - 2, H - pad.b - 4, 4, 4); });
+  c.strokeStyle = "#257de0"; c.lineWidth = 2; c.beginPath(); fr.forEach((f, i) => i ? c.lineTo(X(f.t), Y(f.p)) : c.moveTo(X(f.t), Y(f.p))); c.stroke();
+  c.strokeStyle = "#9aa0a8"; c.lineWidth = 1; c.beginPath(); c.moveTo(X(t), pad.t); c.lineTo(X(t), H - pad.b); c.stroke();
+}
+
+// ---------------- doğrulama kutusu ----------------
+function drawValidation() {
+  const V = (CFG.validation || {})[state.mode] || {};
+  const md = (MODEL.modes || {})[state.mode]; $("vTitle").textContent = "Doğrulama: demo dışında rastgele denemeler" + (md ? ` · ${md.ad}` : "");
+  if (!V.gunluk) { $("vgrid").innerHTML = "<div class='note'>Doğrulama sonuçları bulunamadı (python -m src.eval_live_v3).</div>"; return; }
+  const box = (n, l) => `<div class="vbox"><div class="n">${n}</div><div class="l">${l}</div></div>`;
+  $("vgrid").innerHTML = box(V.gunluk.tespit, `${V.gunluk.ad}: korna yakalandı (doğru bölge ${V.gunluk.dogru_bolge})`) +
+    box(V.zor_rastgele.tespit, `${V.zor_rastgele.ad}: korna yakalandı (doğru bölge ${V.zor_rastgele.dogru_bolge})`) +
+    box(fmt(V.yanlis_alarm.dakika_basina, 2), `korna yokken dakikada yanlış uyarı (${fmt(V.yanlis_alarm.dakika)} dk yalnız trafik sesi)`);
+  $("vnote").textContent = (CFG.validation || {}).not || "";
+}
+
+// ---------------- kontroller ----------------
+function syncControls() {
+  $("az").value = state.az; $("azV").textContent = `${state.az}° · ${dir8(state.az)}`;
+  $("dist").value = state.dist; $("distV").textContent = `${state.dist} m`;
+  $("snr").value = state.snr; $("snrV").textContent = `${state.snr} dB` + (state.snr <= -5 ? " (çok gürültülü)" : state.snr <= 5 ? " (gürültülü)" : " (sakin)");
+  [...$("scene").children].forEach(b => b.classList.toggle("on", b.dataset.k === state.scene));
+}
+["az", "dist", "snr"].forEach(k => $(k).addEventListener("input", e => { state[k] = +e.target.value; clampDist(); syncControls(); placeSource(state.az, state.dist); clearResult(); }));
+$("pressBtn").onclick = press; $("scenarioBtn").onclick = scenario;
+document.addEventListener("keydown", e => { if (e.code === "Space" && e.target.tagName !== "SELECT") { e.preventDefault(); press(); } });
+
+(async () => {
+  CFG = await (await fetch("/api/config")).json();
+  MODEL = CFG.models[0]; state.mode = MODEL.default_mode;
+  $("modelName").textContent = MODEL.name; $("modelName").title = MODEL.description;
+  const modes = MODEL.modes || {};
+  $("mode").innerHTML = Object.entries(modes).map(([k, v]) => `<button data-k="${k}">${v.ad}</button>`).join("");
+  const syncMode = () => {
+    const md = modes[state.mode], cr = curRule();
+    [...$("mode").children].forEach(b => { b.classList.toggle("on", b.dataset.k === state.mode); b.classList.toggle("sens", b.dataset.k === "hassas"); });
+    $("modeDesc").textContent = md ? md.aciklama : "";
+    $("modelRule").textContent = ruleText(cr).replace("Uyarı kuralı: ", "uyarı: ");
+    $("ruleNote").textContent = ruleText(cr) + ". Her pencere 1 sn sestir, 0,25 sn arayla yenilenir.";
+    setMeter(0, cr.threshold); $("pText").textContent = "Korna olasılığı: –"; drawValidation();
+  };
+  [...$("mode").children].forEach(b => b.onclick = () => { if (scenarioRun || busy) return; state.mode = b.dataset.k; syncMode(); clearResult(); setMotors([0, 0, 0, 0]);
+    setStatus("", "Mod değişti", modes[state.mode].ad, modes[state.mode].aciklama); });
+  if (!Object.keys(modes).length) $("mode").style.display = "none";
+  $("cond").innerHTML = Object.entries(CFG.scenarios).map(([k, v]) => `<button data-k="${k}">${v.ad}</button>`).join("");
+  const syncCond = () => { [...$("cond").children].forEach(b => b.classList.toggle("on", b.dataset.k === state.cond)); $("condDesc").textContent = CFG.scenarios[state.cond].aciklama; };
+  [...$("cond").children].forEach(b => b.onclick = () => { if (scenarioRun || busy) return; state.cond = b.dataset.k; syncCond(); }); syncCond();
+  syncMode();
+  $("scene").innerHTML = Object.entries(CFG.scenes).map(([k, v]) => `<button data-k="${k}" title="${v}">${k === "sokak" ? "Binalı sokak" : "Açık yol"}</button>`).join("");
+  [...$("scene").children].forEach(b => b.onclick = () => { if (scenarioRun) return; state.scene = b.dataset.k; clampDist(); syncControls(); drawMap(); });
+  clampDist(); syncControls(); drawMap(); drawSeat(); setMotors([0, 0, 0, 0]); setMeter(0, curRule().threshold); $("pText").textContent = "Korna olasılığı: –";
+  setKV([["Model", MODEL.name], ["Kısayol", "Boşluk tuşu = Korna çal"]]);
+})();
+</script>
+</body>
+</html>

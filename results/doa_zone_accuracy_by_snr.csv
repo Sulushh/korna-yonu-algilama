@@ -1,0 +1,21 @@
+array,scene,method,-10,-5,0,5,10,20
+kose,acik_yol,GCC-PHAT + EKK,34.7,47.2,60.4,80.6,89.6,97.9
+kose,acik_yol,MUSIC,27.8,29.2,37.5,50.7,56.9,64.6
+kose,acik_yol,SRP-PHAT (uzak alan),31.9,41.0,51.4,67.4,78.5,84.7
+kose,acik_yol,SRP-PHAT (yakın alan),33.3,43.1,62.5,84.7,90.3,99.3
+kose,acik_yol,SRP-PHAT + gürültü çıkarma,59.0,70.8,85.4,93.1,96.5,100.0
+kose,sokak,GCC-PHAT + EKK,37.5,50.0,58.3,72.2,84.7,94.4
+kose,sokak,MUSIC,29.2,36.1,43.1,51.4,53.5,64.6
+kose,sokak,SRP-PHAT (uzak alan),31.9,40.3,48.6,59.7,72.9,78.5
+kose,sokak,SRP-PHAT (yakın alan),36.1,49.3,63.9,79.2,92.4,97.2
+kose,sokak,SRP-PHAT + gürültü çıkarma,45.1,62.5,73.6,84.7,90.3,93.1
+tavan,acik_yol,GCC-PHAT + EKK,32.6,43.1,56.9,69.4,83.3,96.5
+tavan,acik_yol,MUSIC,46.5,56.9,73.6,84.7,91.7,97.2
+tavan,acik_yol,SRP-PHAT (uzak alan),34.0,44.4,58.3,73.6,83.3,96.5
+tavan,acik_yol,SRP-PHAT (yakın alan),34.7,44.4,58.3,73.6,84.0,97.2
+tavan,acik_yol,SRP-PHAT + gürültü çıkarma,66.0,72.2,83.3,89.6,94.4,99.3
+tavan,sokak,GCC-PHAT + EKK,35.4,42.4,57.6,72.2,84.7,92.4
+tavan,sokak,MUSIC,41.0,50.7,63.9,81.2,88.2,95.1
+tavan,sokak,SRP-PHAT (uzak alan),34.7,44.4,59.7,73.6,81.2,93.1
+tavan,sokak,SRP-PHAT (yakın alan),33.3,44.4,59.7,73.6,81.2,93.1
+tavan,sokak,SRP-PHAT + gürültü çıkarma,58.3,68.8,81.2,88.9,94.4,93.1

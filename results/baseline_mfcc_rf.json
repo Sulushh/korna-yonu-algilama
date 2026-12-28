@@ -1,0 +1,9 @@
+{
+  "model": "MFCC + Random Forest",
+  "clip_auc": 0.9063073979591836,
+  "esik": 0.08,
+  "clip_recall": 0.6,
+  "clip_precision": 0.2033898305084746,
+  "clip_f1": 0.3037974683544304,
+  "false_alarm_rate": 0.04795918367346939
+}

@@ -1,0 +1,20 @@
+{
+  "n_params": 46609,
+  "clip_accuracy": 0.943,
+  "clip_balanced_accuracy": 0.8729591836734694,
+  "clip_precision": 0.2318840579710145,
+  "clip_recall": 0.8,
+  "clip_f1": 0.3595505617977528,
+  "clip_auc": 0.9427295918367347,
+  "window_auc": 0.928785420190281,
+  "window_accuracy": 0.9745676500508647,
+  "window_recall": 0.5394190871369294,
+  "window_precision": 0.3299492385786802,
+  "f1_mean_over_folds": 0.36287029870995713,
+  "f1_std_over_folds": 0.057154098680025495,
+  "ardisik2_precision": 0.3466666666666667,
+  "ardisik2_recall": 0.65,
+  "ardisik2_f1": 0.45217391304347826,
+  "ardisik2_false_alarm_rate": 0.025,
+  "clip_false_alarm_rate": 0.05408163265306123
+}

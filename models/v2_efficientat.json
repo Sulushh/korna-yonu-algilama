@@ -1,0 +1,25 @@
+{
+ "id": "v2",
+ "type": "efficientat_lr",
+ "name": "EfficientAT + sentetik korna (v2)",
+ "file": "horn_v2_fold5_lr.npz",
+ "order": 0,
+ "frontend": "beam",
+ "description": "AudioSet ön-eğitimli EfficientAT gömmesi + lojistik regresyon. 1-4. katlarla eğitildi; uygulamadaki tüm sesler 5. kattan, yani model bunları hiç duymadı.",
+ "default_mode": "dengeli",
+ "modes": {
+  "dengeli": {
+   "ad": "Dengeli mod",
+   "threshold": 0.958418607711792,
+   "rule": "tek",
+   "aciklama": "Varsayılan. Raporla aynı yöntem: eşik 0,958, modelin kendi iç doğrulamasında F1'i en yüksek yapan değer (ESC-50 testi F1 0,87)."
+  },
+  "hassas": {
+   "ad": "Hassas mod",
+   "threshold": 0.95,
+   "threshold2": 0.9,
+   "rule": "ardisik",
+   "aciklama": "Daha az korna kaçırır ama korna yokken daha çok yanlış uyarı verir. Eşik 0,95 ya da art arda iki pencere 0,90; demo dışı rastgele denemelerde seçildi."
+  }
+ }
+}

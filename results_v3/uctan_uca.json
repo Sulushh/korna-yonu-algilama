@@ -1,0 +1,119 @@
+{
+  "onerilen (EfficientAT + LR, yönlendirilmiş hüzme, eşik 0,958)": {
+    "olaylar": [
+      {
+        "gercek_az": 120.0,
+        "tahmin_az": 118.6,
+        "mesafe_m": 10.0,
+        "tespit_edildi": true,
+        "dogru_bolge": true,
+        "ilk_titresim_gecikmesi_sn": 0.5
+      },
+      {
+        "gercek_az": 270.0,
+        "tahmin_az": 270.0,
+        "mesafe_m": 8.0,
+        "tespit_edildi": true,
+        "dogru_bolge": true,
+        "ilk_titresim_gecikmesi_sn": 0.5
+      },
+      {
+        "gercek_az": 20.0,
+        "tahmin_az": 21.0,
+        "mesafe_m": 20.0,
+        "tespit_edildi": true,
+        "dogru_bolge": true,
+        "ilk_titresim_gecikmesi_sn": 0.5
+      },
+      {
+        "gercek_az": 190.0,
+        "tahmin_az": null,
+        "mesafe_m": 12.0,
+        "tespit_edildi": false,
+        "dogru_bolge": false,
+        "ilk_titresim_gecikmesi_sn": null
+      }
+    ],
+    "tespit": "3/4",
+    "dogru_bolge": "3/4",
+    "yanlis_alarm_pencere": 3,
+    "toplam_pencere": 57,
+    "ortalama_ms": {
+      "tespit": 34.1,
+      "yon": 8.8
+    }
+  },
+  "baslangic (küçük CNN, 4 mikrofon ortalaması, eşik 0,5)": {
+    "olaylar": [
+      {
+        "gercek_az": 120.0,
+        "tahmin_az": 112.0,
+        "mesafe_m": 10.0,
+        "tespit_edildi": true,
+        "dogru_bolge": true,
+        "ilk_titresim_gecikmesi_sn": 1.0
+      },
+      {
+        "gercek_az": 270.0,
+        "tahmin_az": 270.0,
+        "mesafe_m": 8.0,
+        "tespit_edildi": true,
+        "dogru_bolge": true,
+        "ilk_titresim_gecikmesi_sn": 0.5
+      },
+      {
+        "gercek_az": 20.0,
+        "tahmin_az": null,
+        "mesafe_m": 20.0,
+        "tespit_edildi": false,
+        "dogru_bolge": false,
+        "ilk_titresim_gecikmesi_sn": null
+      },
+      {
+        "gercek_az": 190.0,
+        "tahmin_az": 139.0,
+        "mesafe_m": 12.0,
+        "tespit_edildi": true,
+        "dogru_bolge": true,
+        "ilk_titresim_gecikmesi_sn": 1.25
+      }
+    ],
+    "tespit": "3/4",
+    "dogru_bolge": "3/4",
+    "yanlis_alarm_pencere": 0,
+    "toplam_pencere": 57,
+    "ortalama_ms": {
+      "tespit": 4.6,
+      "yon": 0.6
+    }
+  },
+  "ayarlar": {
+    "sahne": "sokak",
+    "dizi": "tavan",
+    "snr_db": 10,
+    "tohum": 7,
+    "olaylar": [
+      [
+        1.0,
+        120,
+        10
+      ],
+      [
+        4.5,
+        270,
+        8
+      ],
+      [
+        8.0,
+        20,
+        20
+      ],
+      [
+        11.5,
+        190,
+        12
+      ]
+    ],
+    "kat": 5
+  }
+}

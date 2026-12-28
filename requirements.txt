@@ -1,0 +1,15 @@
+numpy>=1.26
+scipy>=1.11
+pandas>=2.0
+matplotlib>=3.8
+scikit-learn>=1.3
+librosa>=0.10
+soundfile>=0.12
+soxr>=0.3
+pyroomacoustics>=0.7
+torch>=2.1
+pillow>=10
+torchaudio>=2.1
+torchvision>=0.16
+joblib>=1.3
+requests>=2.31

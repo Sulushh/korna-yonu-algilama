@@ -1,0 +1,5 @@
+*.bat text eol=crlf
+*.command text eol=lf
+*.pt binary
+*.npz binary
+*.joblib binary
